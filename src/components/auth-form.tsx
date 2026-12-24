@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { EyeIcon, EyeOffIcon, Spinner } from "./icons";
 import { Logo } from "./logo";
@@ -145,22 +145,31 @@ function Field({
   hint?: string;
   trailing?: React.ReactNode;
 }) {
+  // A unique id per render, so a login and a sign-up form kept alive by the
+  // router never share an id (the label would name both fields).
+  const id = useId();
+  const hintId = `${id}-hint`;
   return (
     <div>
-      <label htmlFor={name} className="text-sm font-medium text-slate-800">
+      <label htmlFor={id} className="text-sm font-medium text-slate-800">
         {label}
       </label>
       <div className="mt-1 flex h-11 overflow-hidden rounded-lg bg-white ring-1 ring-slate-300 transition-shadow focus-within:ring-2 focus-within:ring-emerald-600">
         <input
-          id={name}
+          id={id}
           name={name}
+          aria-describedby={hint ? hintId : undefined}
           type={type}
           autoComplete={autoComplete}
           className="min-w-0 flex-1 bg-transparent px-3 text-base outline-none sm:text-sm"
         />
         {trailing}
       </div>
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      {hint && (
+        <p id={hintId} className="mt-1 text-xs text-slate-500">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }
