@@ -1,16 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import { useFormStatus } from "react-dom";
+import { Spinner, TrashIcon } from "./icons";
 
 type Props = {
   action: (formData: FormData) => Promise<void>;
   hidden: Record<string, string>;
   question: string;
-  label?: string;
+  /** Accessible name of the delete button, e.g. 'Delete "Groceries"'. */
+  label: string;
+  showText?: boolean;
 };
 
 /** A delete button that asks "Are you sure?" inline before it deletes anything. */
-export function ConfirmDelete({ action, hidden, question, label = "Delete" }: Props) {
+export function ConfirmDelete({ action, hidden, question, label, showText = false }: Props) {
   const [asking, setAsking] = useState(false);
 
   if (!asking) {
@@ -18,29 +22,51 @@ export function ConfirmDelete({ action, hidden, question, label = "Delete" }: Pr
       <button
         type="button"
         onClick={() => setAsking(true)}
-        className="rounded-md px-2 py-1 text-sm text-red-700 hover:bg-red-50"
+        aria-label={label}
+        title={label}
+        className="flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-lg px-2 text-sm text-slate-500 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-red-600"
       >
-        {label}
+        <TrashIcon />
+        {showText && <span>Delete</span>}
       </button>
     );
   }
 
   return (
-    <form action={action} className="flex flex-wrap items-center gap-2 text-sm">
+    <form
+      action={action}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") setAsking(false);
+      }}
+      className="flex w-full flex-wrap items-center justify-end gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm ring-1 ring-red-100 motion-safe:animate-enter sm:w-auto"
+    >
       {Object.entries(hidden).map(([key, value]) => (
         <input key={key} type="hidden" name={key} value={value} />
       ))}
-      <span className="text-slate-700">{question}</span>
-      <button type="submit" className="rounded-md bg-red-700 px-2 py-1 font-medium text-white hover:bg-red-600">
-        Yes, delete
-      </button>
+      <span className="mr-auto text-red-900">{question}</span>
       <button
         type="button"
+        autoFocus
         onClick={() => setAsking(false)}
-        className="rounded-md border border-slate-300 px-2 py-1 hover:bg-slate-100"
+        className="h-9 rounded-lg bg-white px-3 font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-slate-900"
       >
         Cancel
       </button>
+      <DeleteSubmit />
     </form>
+  );
+}
+
+function DeleteSubmit() {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      className="flex h-9 items-center gap-1.5 rounded-lg bg-red-600 px-3 font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+    >
+      {pending && <Spinner />}
+      Yes, delete
+    </button>
   );
 }

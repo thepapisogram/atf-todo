@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { EyeIcon, EyeOffIcon, Spinner } from "./icons";
+import { Logo } from "./logo";
 
 type Mode = "login" | "signup";
 
@@ -17,6 +19,7 @@ const MESSAGES: Record<string, string> = {
 export function AuthForm({ mode }: { mode: Mode }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const isSignup = mode === "signup";
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -40,6 +43,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
     const { error: authError } = isSignup
       ? await authClient.signUp.email({ email, password, name })
       : await authClient.signIn.email({ email, password });
+
     if (authError) {
       setPending(false);
       setError(
@@ -55,46 +59,73 @@ export function AuthForm({ mode }: { mode: Mode }) {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-sm flex-col justify-center px-4 py-12">
-      <h1 className="text-2xl font-semibold">{isSignup ? "Create your account" : "Log in"}</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        {isSignup ? "Keep your to-do lists in one place, on any device." : "Welcome back to your lists."}
-      </p>
-
-      <form onSubmit={onSubmit} noValidate className="mt-6 space-y-4">
-        {isSignup && (
-          <Field label="Name" name="name" type="text" autoComplete="name" />
-        )}
-        <Field label="Email" name="email" type="email" autoComplete="email" />
-        <Field
-          label="Password"
-          name="password"
-          type="password"
-          autoComplete={isSignup ? "new-password" : "current-password"}
-          hint={isSignup ? "At least 8 characters." : undefined}
-        />
-
-        {error && (
-          <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-            {error}
+    <main className="flex min-h-screen items-center justify-center px-4 py-12">
+      <div className="w-full max-w-sm motion-safe:animate-enter">
+        <div className="mb-6 flex justify-center">
+          <Logo size="lg" />
+        </div>
+        <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
+          <h1 className="text-xl font-semibold tracking-tight">
+            {isSignup ? "Create your account" : "Welcome back"}
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">
+            {isSignup ? "Keep your to-do lists in one place, on any device." : "Log in to see your lists."}
           </p>
-        )}
 
-        <button
-          type="submit"
-          disabled={pending}
-          className="w-full rounded-md bg-slate-900 px-4 py-2.5 font-medium text-white hover:bg-slate-700 disabled:opacity-60"
-        >
-          {pending ? "Please wait…" : isSignup ? "Sign up" : "Log in"}
-        </button>
-      </form>
+          <form onSubmit={onSubmit} noValidate className="mt-6 space-y-4">
+            {isSignup && <Field label="Name" name="name" type="text" autoComplete="name" />}
+            <Field label="Email" name="email" type="email" autoComplete="email" />
+            <Field
+              label="Password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete={isSignup ? "new-password" : "current-password"}
+              hint={isSignup ? "At least 8 characters." : undefined}
+              trailing={
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((shown) => !shown)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  className="flex h-full items-center px-3 text-slate-500 transition-colors hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-emerald-600"
+                >
+                  {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+                </button>
+              }
+            />
 
-      <p className="mt-6 text-sm text-slate-600">
-        {isSignup ? "Already have an account? " : "New here? "}
-        <Link href={isSignup ? "/login" : "/signup"} className="font-medium text-slate-900 underline">
-          {isSignup ? "Log in" : "Create an account"}
-        </Link>
-      </p>
+            <div aria-live="polite">
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 ring-1 ring-red-100 motion-safe:animate-enter"
+                >
+                  {error}
+                </p>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              disabled={pending}
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-slate-900 font-medium text-white transition-[background-color,transform] duration-150 hover:bg-slate-800 active:scale-[0.98] disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+            >
+              {pending && <Spinner />}
+              {pending ? "Please wait…" : isSignup ? "Sign up" : "Log in"}
+            </button>
+          </form>
+        </div>
+
+        <p className="mt-6 text-center text-sm text-slate-600">
+          {isSignup ? "Already have an account? " : "New here? "}
+          <Link
+            href={isSignup ? "/login" : "/signup"}
+            className="font-medium text-emerald-700 underline-offset-4 hover:underline"
+          >
+            {isSignup ? "Log in" : "Create an account"}
+          </Link>
+        </p>
+      </div>
     </main>
   );
 }
@@ -105,23 +136,31 @@ function Field({
   type,
   autoComplete,
   hint,
+  trailing,
 }: {
   label: string;
   name: string;
   type: string;
   autoComplete: string;
   hint?: string;
+  trailing?: React.ReactNode;
 }) {
   return (
-    <label className="block">
-      <span className="text-sm font-medium">{label}</span>
-      <input
-        name={name}
-        type={type}
-        autoComplete={autoComplete}
-        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
-      />
-      {hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
-    </label>
+    <div>
+      <label htmlFor={name} className="text-sm font-medium text-slate-800">
+        {label}
+      </label>
+      <div className="mt-1 flex h-11 overflow-hidden rounded-lg bg-white ring-1 ring-slate-300 transition-shadow focus-within:ring-2 focus-within:ring-emerald-600">
+        <input
+          id={name}
+          name={name}
+          type={type}
+          autoComplete={autoComplete}
+          className="min-w-0 flex-1 bg-transparent px-3 text-base outline-none sm:text-sm"
+        />
+        {trailing}
+      </div>
+      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+    </div>
   );
 }
