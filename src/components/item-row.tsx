@@ -11,6 +11,7 @@ type Props = { item: Item; listId: string; onToggle: () => void };
 
 export function ItemRow({ item, listId, onToggle }: Props) {
   const [editing, setEditing] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const stopEditing = useCallback(() => setEditing(false), []);
 
   if (editing) {
@@ -62,21 +63,24 @@ export function ItemRow({ item, listId, onToggle }: Props) {
       >
         {item.text}
       </span>
-      <div className="flex items-center">
-        <button
-          type="button"
-          onClick={() => setEditing(true)}
-          aria-label={`Edit "${item.text}"`}
-          title="Edit"
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-emerald-600"
-        >
-          <PencilIcon />
-        </button>
+      <div className={confirming ? "w-full" : "flex items-center"}>
+        {!confirming && (
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            aria-label={`Edit "${item.text}"`}
+            title="Edit"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-emerald-600"
+          >
+            <PencilIcon />
+          </button>
+        )}
         <ConfirmDelete
           action={deleteItemAction}
           hidden={{ listId, itemId: item.id }}
           label={`Delete "${item.text}"`}
           question="Delete this item?"
+          onAskingChange={setConfirming}
         />
       </div>
     </li>

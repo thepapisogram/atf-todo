@@ -11,11 +11,17 @@ type Props = {
   /** Accessible name of the delete button, e.g. 'Delete "Groceries"'. */
   label: string;
   showText?: boolean;
+  /** Tells the row when the confirmation opens or closes, so it can give it the full width. */
+  onAskingChange?: (asking: boolean) => void;
 };
 
 /** A delete button that asks "Are you sure?" inline before it deletes anything. */
-export function ConfirmDelete({ action, hidden, question, label, showText = false }: Props) {
-  const [asking, setAsking] = useState(false);
+export function ConfirmDelete({ action, hidden, question, label, showText = false, onAskingChange }: Props) {
+  const [asking, setAskingState] = useState(false);
+  const setAsking = (next: boolean) => {
+    setAskingState(next);
+    onAskingChange?.(next);
+  };
 
   if (!asking) {
     return (
