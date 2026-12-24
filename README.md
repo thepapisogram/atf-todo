@@ -2,7 +2,9 @@
 
 A simple to-do list web app with user accounts, built by Team Trailblazers for the ATF AI Challenge Team warmup.
 
-**Live app:** _add the production URL here_
+**Live app:** https://trailblazers-atf-todo.vercel.app
+
+**Test account:** will be sent to the ATF team privately.
 
 ## What we built
 
@@ -14,6 +16,8 @@ A simple to-do list web app with user accounts, built by Team Trailblazers for t
 - Add, edit, tick off, untick and delete items
 - Done items are struck through and sorted below open ones
 - Every list shows how many items are still open
+- A progress bar on each list and a separate Done section
+- Short animations that switch off when the device asks for reduced motion
 - Works on phones and desktop browsers
 
 ## Stack and hosting
