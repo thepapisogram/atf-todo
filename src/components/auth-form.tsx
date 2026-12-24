@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
@@ -16,7 +15,6 @@ const MESSAGES: Record<string, string> = {
 };
 
 export function AuthForm({ mode }: { mode: Mode }) {
-  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const isSignup = mode === "signup";
@@ -42,9 +40,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
     const { error: authError } = isSignup
       ? await authClient.signUp.email({ email, password, name })
       : await authClient.signIn.email({ email, password });
-    setPending(false);
-
     if (authError) {
+      setPending(false);
       setError(
         (authError.code && MESSAGES[authError.code]) ||
           authError.message ||
@@ -52,8 +49,9 @@ export function AuthForm({ mode }: { mode: Mode }) {
       );
       return;
     }
-    router.replace("/lists");
-    router.refresh();
+    // A full page load starts the new session with fresh data, never a previous user's cached lists.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full reload is intended at the login boundary
+    window.location.assign("/lists");
   }
 
   return (
